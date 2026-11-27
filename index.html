@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto ERPH</title>
+<meta name="theme-color" content="#1f4e78">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Auto ERPH">
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       background:#1f4e78;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  img{width:120px;height:120px;border-radius:24px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  h1{font-size:24px;margin:18px 0 6px} p{opacity:.85;margin:0 0 22px;font-size:14px;max-width:320px}
+  a.btn{display:inline-block;background:#f2b632;color:#1f4e78;font-weight:700;text-decoration:none;padding:14px 28px;border-radius:10px;font-size:17px}
+  #pasang{display:none;margin-top:14px;background:transparent;border:1px solid #fff;color:#fff;padding:10px 20px;border-radius:10px;font-size:15px}
+</style>
+</head>
+<body>
+  <img src="icon-192.png" alt="Auto ERPH">
+  <h1>Auto ERPH</h1>
+  <p id="msg">Membuka aplikasi E-RPH…</p>
+  <a class="btn" id="buka" href="#">Buka E-RPH</a>
+  <button id="pasang">Pasang di skrin utama</button>
+<script>
+  // >>> Tampal pautan Web app (/exec) daripada Apps Script di bawah <<<
+  const EXEC_URL = 'https://script.google.com/a/macros/moe-dl.edu.my/s/AKfycbxuGjd8ZaLrRICoQp-eI3mdUcUMu3KO2Jevh6fGfIaam3LkZuONBzxkqbkc5sL8jdrhpQ/exec';
+
+  const ok = EXEC_URL.startsWith('https://script.google.com/');
+  const buka = document.getElementById('buka');
+  if (ok) {
+    buka.href = EXEC_URL;
+    // Buka terus apabila dilancarkan daripada ikon skrin utama
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace(EXEC_URL);
+    else document.getElementById('msg').textContent = 'Pasang ikon ini di skrin utama, kemudian tekan ikon untuk membuka E-RPH.';
+  } else {
+    document.getElementById('msg').textContent = 'Pautan Apps Script belum ditetapkan dalam index.html.';
+    buka.style.display = 'none';
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  let tangguh;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); tangguh = e; document.getElementById('pasang').style.display = 'inline-block'; });
+  document.getElementById('pasang').onclick = () => tangguh && tangguh.prompt();
+</script>
+</body>
+</html>
